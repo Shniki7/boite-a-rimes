@@ -35,12 +35,12 @@ body{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}.clavier #ongle
 </style>
 <header><h1>Boîte à rimes</h1>
 <nav id="onglets" class="seg verre" role="tablist"><button role="tab" id="o-ecrire" data-v="ecrire" aria-selected="true"><svg aria-hidden="true"><use href="#i-e"/></svg>Écrire</button><button role="tab" id="o-impro" data-v="impro" aria-selected="false"><svg aria-hidden="true"><use href="#i-i"/></svg>Improviser</button><button role="tab" id="o-mots" data-v="mots" aria-selected="false"><svg aria-hidden="true"><use href="#i-m"/></svg>Mes mots</button></nav>
-<button id="inst" class="lien" style="position:absolute;top:14px;right:20px;z-index:11" hidden>Installer</button><span id="etat" class="pt" role="status">Chargement…</span></header>
+<span id="etat" class="pt" role="status">Chargement…</span></header>
 <main>
 <style>
 #ecrire{display:grid;grid-template-columns:minmax(0,1fr) minmax(326px,.46fr);gap:20px;padding:8px 24px 24px;max-width:1440px;margin:auto}
 #feuille{padding:26px clamp(8px,3vw - 14px,64px) 60px}
-#haut{display:flex;gap:16px;align-items:center;margin-bottom:22px}#haut button{flex:none}
+#haut{display:flex;gap:10px;align-items:center;margin-bottom:22px}#haut button{flex:none}
 #titre{flex:1;padding:0;font-size:17px;font-weight:600;color:var(--doux);border-radius:6px;text-overflow:ellipsis}#titre:focus{color:#fff;outline:0}
 #ed{display:grid;--fs:clamp(21px,2.35vw,36px)}
 #ed>*{grid-area:1/1;margin:0;padding:0 34px 2em 0;border:0;font:inherit;font-size:var(--fs);font-weight:700;line-height:1.5;letter-spacing:-.026em;white-space:pre-wrap;overflow-wrap:break-word}
@@ -57,7 +57,7 @@ body{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}.clavier #ongle
 </style>
 <section id="ecrire" role="tabpanel">
 <div id="feuille">
- <div id="haut"><input id="titre" aria-label="Titre du texte" placeholder="Sans titre"><button id="b-textes" class="lien">Mes textes</button></div>
+ <div id="haut"><input id="titre" aria-label="Titre du texte" placeholder="Sans titre"><button id="inst" class="lien" style="background:#fff;color:#0f0c18" hidden>Installer</button><button id="b-textes" class="lien">Mes textes</button></div>
  <div id="ed"><div id="miroir" aria-hidden="true"></div><textarea id="corps" aria-label="Paroles" spellcheck="false" placeholder="Pose ta première ligne…"></textarea></div>
 </div>
 <style>
@@ -66,7 +66,7 @@ body{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}.clavier #ongle
 #cible{width:100%;padding:0 34px 0 0;font-size:29px;font-weight:750;letter-spacing:-.03em;min-height:48px;outline:0;text-overflow:ellipsis;border-radius:0}
 #sons{display:flex;gap:6px;margin-top:12px}#sons button{flex:1;background:var(--verre);border-radius:22px;color:var(--doux);font-size:18px;font-weight:700}#sons .son{background:var(--son);color:#15101c}
 #expl{margin:10px 0 18px;font-size:13px}#genre button{padding:0 4px;flex:1 1 auto;font-size:14px}#genre{background:#0000002e}
-#res{margin-top:14px}#res .pt{font-size:13px}#res .rang{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:0 4px;margin:8px -12px 0}
+#res{margin-top:14px}#res .pt{font-size:13px}#res .rang{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 2px;margin:8px -14px 0 -12px}
 #res .rang button{text-align:left;padding:0 12px;border-radius:14px;font-size:17px;font-weight:650;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#res .rang .plus{color:var(--doux);font-size:15px}
 #res .long .rang{grid-template-columns:minmax(0,1fr)}#res .long .rang button{white-space:normal;line-height:1.25;padding:9px 12px}
 @media(hover:hover){#res .rang button:hover{background:#ffffff24}.lien:hover{background:#ffffff33}}
