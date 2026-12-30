@@ -24,13 +24,13 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;display:
 header{display:flex;align-items:center;gap:30px;padding:12px max(22px,3vw)}h1{font-family:Anton,Impact,sans-serif;text-transform:uppercase;font-size:24px;line-height:1.3}
 #onglets{display:flex;gap:24px}#onglets svg{display:none}#onglets button{padding:0;font-weight:700}#onglets [aria-selected=true]{box-shadow:inset 0 -4px var(--n)}#etat{margin-left:auto}
 body.noir,body.noir header{background:var(--n);color:var(--b)}body.noir #onglets [aria-selected=true]{color:var(--o);box-shadow:inset 0 -4px var(--o)}
-@media(max-width:760px){header{display:block;padding:0}h1,#etat{display:none}
+@media(max-width:760px){header{display:block;padding:0}h1,#etat,#b-sync{display:none}
 #onglets{position:fixed;inset:auto 0 0;z-index:10;background:var(--n);color:var(--b);padding:0 22px env(safe-area-inset-bottom,0px);justify-content:space-between}#onglets button{min-height:56px}#onglets [aria-selected=true]{color:var(--o);box-shadow:none!important}
 body{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}.clavier #onglets{display:none}body.clavier{padding-bottom:0}}
 </style>
 <header><h1>Boîte à rimes</h1>
 <nav id="onglets" class="seg" role="tablist"><button role="tab" id="o-ecrire" data-v="ecrire" aria-selected="true"><svg aria-hidden="true"><use href="#i-e"/></svg>Écrire</button><button role="tab" id="o-impro" data-v="impro" aria-selected="false"><svg aria-hidden="true"><use href="#i-i"/></svg>Improviser</button><button role="tab" id="o-mots" data-v="mots" aria-selected="false"><svg aria-hidden="true"><use href="#i-m"/></svg>Mes mots</button></nav>
-<span id="etat" class="pt" role="status">Chargement…</span></header>
+<span id="etat" class="pt" role="status">Chargement…</span><button class="lien b-sync" id="b-sync" hidden>Synchroniser</button></header>
 <main>
 <style>
 #ecrire{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(310px,1fr);min-height:calc(100dvh - 68px)}
@@ -125,7 +125,7 @@ body{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}.clavier #ongle
 <div><div id="tete"><h2>Les 5 mots du jour</h2><button id="b-part" class="lien">Partager</button></div><div id="lj"></div></div>
 <div id="liste"><h2>Ma réserve</h2><p class="pt">En impro, ceux que tu as le moins placés reviennent le plus souvent.</p>
 <form id="fa"><input id="ajout" aria-label="Ajouter un mot" placeholder="Ajouter un mot" autocomplete="off" autocapitalize="none"><button class="lien">Ajouter</button></form><ul id="lm" ></ul></div>
-<details id="sauve"><summary>Sauvegarde</summary><p class="pt">Pour emmener tes textes et tes mots sur un autre appareil : copie ici, colle là-bas, puis « Reprendre ».</p>
+<details id="sauve"><summary>Sauvegarde</summary><p class="pt">Pour emmener tes textes et tes mots sur un autre appareil : copie ici, colle là-bas, puis « Reprendre ». Plus simple : « Synchroniser », dans « Mes textes ».</p>
 <textarea id="s-txt" aria-label="Sauvegarde" rows="3" placeholder="Colle une sauvegarde ici"></textarea>
 <div class="rang"><button id="s-cop" class="lien">Copier ma sauvegarde</button><button id="s-rep" class="lien">Reprendre</button><span id="s-msg" class="pt" role="status"></span></div></details>
 <p class="pt">Prononciations : <a style="color:inherit" href="http://www.lexique.org">Lexique 3.83</a> (New, Pallier et coll., CC BY-SA 4.0), adapté. Définitions : <a style="color:inherit" href="https://fr.wiktionary.org">Wiktionnaire</a> (CC BY-SA), raccourcies. Argot complété à la main.</p>
@@ -136,6 +136,7 @@ dialog{border:0;padding:22px;width:min(520px,calc(100vw - 28px));max-height:calc
 #fm{font-size:clamp(40px,11vw,58px);line-height:1.15;overflow-wrap:anywhere}#sens{margin:14px 0 0;padding:0;list-style:none;font-weight:500;font-size:17px;line-height:1.42}#sens li+li{margin-top:10px;padding-top:10px;border-top:1px solid #d9cdc8}#def{white-space:pre-wrap;margin-top:14px;font-weight:500}
 #f-ins{width:100%;margin-top:20px;min-height:58px;background:var(--o);color:var(--n);font:400 24px/1 Anton,sans-serif;text-transform:uppercase}dialog .rang{margin-top:12px}dialog a{color:inherit;font-weight:700;padding:10px 0;text-underline-offset:4px;text-decoration-thickness:2px}
 #partage{width:min(400px,calc(100vw - 28px))}#qr path[fill]{stroke:none}#tete h2{font-size:clamp(30px,8.6vw,38px)}#qr{width:100%;height:auto;max-height:52dvh;stroke-width:1;margin:8px 0 4px}#p-env{width:100%;min-height:58px;background:var(--o);color:var(--n);font:400 24px/1 Anton,sans-serif;text-transform:uppercase}
+#y-go{width:100%;min-height:58px;margin:16px 0 12px;background:var(--o);color:var(--n);font:400 24px/1 Anton,sans-serif;text-transform:uppercase}#y-go:disabled{opacity:.5}#synchro p{margin-top:8px}#y-mail{overflow-wrap:anywhere}#y-err{font-weight:700}#y-non:not([hidden])~.rang #y-out{display:none}
 #lt{max-height:44dvh;overflow-y:auto;margin:10px -22px 14px}#lt button{display:block;width:100%;text-align:left;padding:10px 22px;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lt [aria-pressed=true]{background:var(--o)}#lt small{display:block;font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 #bulle{position:fixed;left:0;bottom:24px;z-index:30;background:#fff;color:var(--n);padding:4px 20px;display:flex;align-items:center;gap:18px;max-width:100vw}#bulle span{font:400 22px/1.2 Anton,sans-serif;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bulle button{white-space:nowrap}
 @media(max-width:760px){#bulle{bottom:calc(154px + env(safe-area-inset-bottom,0px))}.clavier #bulle{bottom:calc(var(--kb,0px) + 98px)}}
@@ -147,7 +148,12 @@ dialog{border:0;padding:22px;width:min(520px,calc(100vw - 28px));max-height:calc
 <div class="rang" style="justify-content:flex-end;margin-top:4px"><button id="f-x" class="lien" style="font-weight:600">Fermer</button></div></dialog>
 <dialog id="textes" aria-labelledby="tt"><div class="rang" style="margin:0;justify-content:space-between"><h2 id="tt">Mes textes</h2><button id="t-x" class="lien" style="font-weight:600">OK</button></div>
 <div id="lt"></div><button id="neuf" class="go" style="width:100%;min-height:56px">Nouveau texte</button>
-<div class="rang" style="justify-content:space-between"><button id="copier" class="lien">Copier ce texte</button><button id="suppr" class="lien">Supprimer</button></div></dialog>
+<div class="rang" style="justify-content:space-between"><button id="copier" class="lien">Copier ce texte</button><button class="lien b-sync" hidden>Synchroniser</button><button id="suppr" class="lien">Supprimer</button></div></dialog>
+<dialog id="synchro" aria-labelledby="yt"><h2 id="yt">Partout avec toi</h2>
+<div id="y-non"><p>Connecte-toi avec le même compte Google sur ton ordi et ton téléphone : tes textes et tes mots s'y retrouvent tout seuls.</p><button id="y-go" disabled>Continuer avec Google</button><p class="pt">Les autres utilisateurs ne voient pas tes textes. Tes prises de voix restent sur l'appareil.</p></div>
+<div id="y-oui" hidden><p>Connecté avec <b id="y-mail"></b>. Fais pareil sur ton autre appareil.</p></div>
+<p id="y-etat" class="pt" role="status"></p><p id="y-err" role="alert"></p>
+<div class="rang" style="justify-content:space-between"><button id="y-x" class="lien">Fermer</button><button id="y-out" class="lien">Se déconnecter</button></div></dialog>
 <dialog id="partage" aria-labelledby="pt"><h2 id="pt">Fais tourner</h2><p>À scanner avec l'appareil photo d'un téléphone.</p><svg id="qr" role="img" aria-label="QR code de l'appli" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33"><path fill="#fff" d="M0 0h33v33h-33z"/><path stroke="#140a06" d="M2 2.5h7m2 0h1m2 0h1m1 0h1m3 0h1m1 0h1m1 0h7m-29 1h1m5 0h1m1 0h2m1 0h2m1 0h1m1 0h2m4 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h3m2 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m5 0h1m3 0h5m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m3 0h3m1 0h1m3 0h1m1 0h1m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h1m3 0h1m1 0h2m4 0h1m-21 1h1m5 0h1m1 0h3m2 0h5m2 0h3m2 0h3m-26 1h4m3 0h3m3 0h1m1 0h3m3 0h2m1 0h2m-28 1h7m2 0h1m2 0h2m1 0h3m3 0h4m-24 1h1m1 0h2m3 0h5m1 0h1m1 0h1m4 0h2m2 0h1m-26 1h1m1 0h1m2 0h2m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m4 0h1m-27 1h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h1m1 0h4m1 0h3m2 0h2m-28 1h1m1 0h1m2 0h2m1 0h1m2 0h6m3 0h2m2 0h2m-27 1h3m6 0h2m1 0h1m3 0h1m4 0h3m2 0h1m1 0h1m-28 1h4m1 0h2m3 0h1m3 0h1m1 0h1m2 0h2m3 0h2m-27 1h3m1 0h1m2 0h1m4 0h1m2 0h2m1 0h7m1 0h3m-29 1h7m1 0h2m3 0h3m2 0h2m2 0h4m2 0h1m-29 1h1m1 0h3m2 0h1m1 0h4m3 0h1m1 0h1m2 0h2m-23 1h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m4 0h1m1 0h6m1 0h3m-21 1h3m1 0h7m1 0h1m3 0h2m-26 1h7m2 0h2m2 0h5m1 0h2m1 0h1m1 0h3m-27 1h1m5 0h1m2 0h1m1 0h1m1 0h1m2 0h1m2 0h2m3 0h1m-25 1h1m1 0h3m1 0h1m2 0h2m1 0h2m1 0h2m2 0h7m1 0h1m-28 1h1m1 0h3m1 0h1m3 0h1m1 0h2m1 0h6m4 0h2m1 0h1m-29 1h1m1 0h3m1 0h1m4 0h3m1 0h1m2 0h2m1 0h7m-28 1h1m5 0h1m5 0h3m6 0h1m1 0h1m1 0h2m1 0h1m-29 1h7m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h2m1 0h3"/></svg>
 <button id="p-env">Envoyer le lien</button><div class="rang" style="justify-content:space-between"><button id="p-cop" class="lien">Copier le lien</button><button id="p-x" class="lien">Fermer</button></div></dialog>
 <script type="text/plain" id="dico">mot,son,type,base
@@ -74914,14 +74920,14 @@ const CLE='boite-a-rimes-1';
 let S={textes:{},mots:{}},cour=null,base=null,db=null;
 try{const x=JSON.parse(localStorage.getItem(CLE));if(x?.textes){S=x;cour=x.cour}}catch{}
 const local=()=>{try{localStorage.setItem(CLE,JSON.stringify({...S,cour}))}catch{}};
-const etat=t=>$('etat').textContent=t;
+const etat=t=>{$('etat').textContent=t;$('y-etat').textContent=t};
 const cle=k=>[...k].map(c=>c.codePointAt(0).toString(36)).join('-');
 const file={},encours={};
 function pousse(sorte,k,delai=900){
   local();const id=sorte+'/'+k;clearTimeout(file[id]);
   if(!db)return;
-  etat('Enregistrement…');
-  file[id]=setTimeout(async()=>{
+  etat(navigator.onLine?'Enregistrement…':'Pas de réseau : ça partira plus tard');
+  file[id]=setTimeout(async()=>{delete file[id];
     if(encours[id])return pousse(sorte,k,500);
     encours[id]=1;
     try{const o=S[sorte][k];await db.doc(`${base}/lists/${sorte}/${sorte==='mots'?cle(k):k}`).set({...o,k});etat('Enregistré')}
@@ -74934,15 +74940,49 @@ function recoit(sorte,snap){
   for(const d of snap.docs){const o=d.data();if(typeof o?.k!=='string')continue;loin[o.k]=o;
     const ici=S[sorte][o.k];if(!ici||(o.maj||0)>(ici.maj||0)){const{k,...r}=o;S[sorte][k]=r;change=1}}
   if(!snap.metadata?.fromCache&&!recoit[sorte]){recoit[sorte]=1;
-    for(const k in S[sorte])if(!S[sorte][k].ex&&(S[sorte][k].maj||0)>(loin[k]?.maj||0))pousse(sorte,k,0)}
-  if(change){local();sorte==='textes'?ouvre(cour):listeMots()}
+    for(const k in S[sorte])if(!S[sorte][k].ex&&(S[sorte][k].maj||0)>(loin[k]?.maj||0))pousse(sorte,k,0);
+    if(!Object.keys(file).length)etat('Enregistré')}
+  // Au premier chargement, on tombe sur le dernier texte écrit, quel que soit l'appareil
+  if(change){local();if(sorte==='textes'){ouvre(touche?cour:null);touche=1}else listeMots()}
 }
-(async()=>{try{
-  const[d,u]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);const id=d&&u&&await u.id();
+let touche=0,stops=[],compte=null;
+const branche=(d,b)=>{db=d;base=b;delete recoit.textes;delete recoit.mots;
+  stops=['textes','mots'].map(s=>d.collection(`${b}/lists/${s}`).onSnapshot(x=>recoit(s,x),e=>{etat(e?.code==='permission-denied'?'Synchro refusée par la base':'Gardé sur cet appareil')}))};
+const vide=()=>{for(const id in file){const i=id.indexOf('/');pousse(id.slice(0,i),id.slice(i+1),0)}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)vide()});
+addEventListener('online',()=>{if(db)etat('Enregistré')});addEventListener('offline',()=>{if(db)etat('Pas de réseau : ça partira plus tard')});
+
+/* ---------- Mes textes sur tous mes appareils (connexion Google, facultative) ---------- */
+const CS='boite-a-rimes-synchro';let charge1=null;
+const lit=k=>{try{return localStorage.getItem(k)}catch{return null}},noteLS=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
+function synchro(){return charge1||=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='synchro.js';
+  s.onload=()=>{window.Synchro.suivre(suis);$('y-go').disabled=false;ok()};s.onerror=()=>{charge1=null;s.remove();ko()};document.head.append(s)})}
+function suis(u){
+  stops.forEach(f=>f());stops=[];db=null;compte=u;
+  if(u){
+    // Un autre compte sur le même appareil : on met de côté les textes du premier, sans les mélanger
+    const avant=lit(CS+'-id');
+    if(avant&&avant!==u.id){noteLS(CLE+'-'+avant,JSON.stringify(S));let x=null;try{x=JSON.parse(lit(CLE+'-'+u.id))}catch{}
+      S=x?.textes?{textes:x.textes,mots:x.mots||{}}:{textes:{},mots:{}};cour=null;touche=0;ouvre();listeMots()}
+    noteLS(CS+'-id',u.id);noteLS(CS,'1');etat(navigator.onLine?'Connexion…':'Pas de réseau : ça partira plus tard');branche(window.Synchro.db,`rimes/${u.id}/perso`)}
+  else{noteLS(CS,null);etat('')}
+  afficheSync()}
+function afficheSync(){$('y-non').hidden=!!compte;$('y-oui').hidden=!compte;$('y-mail').textContent=compte?.mail||'';
+  for(const b of document.querySelectorAll('.b-sync'))b.textContent=compte?'Synchro active':'Synchroniser'}
+if(window.claude)(async()=>{try{
+  const[d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);const id=d&&u&&await u.id();
   if(!id){if(pret)etat('Gardé sur cet appareil');return}
-  db=d;base='data/users/'+id;
-  for(const s of['textes','mots'])db.collection(`${base}/lists/${s}`).onSnapshot(x=>recoit(s,x),()=>etat('Gardé sur cet appareil'));
+  branche(d,'data/users/'+id);
 }catch{etat('Gardé sur cet appareil')}})();
+else{
+  for(const b of document.querySelectorAll('.b-sync')){b.hidden=false;b.onclick=()=>{$('textes').close();$('y-err').textContent='';afficheSync();$('synchro').showModal();
+    synchro().catch(()=>$('y-err').textContent='Il faut du réseau pour se connecter.')}}
+  $('y-x').onclick=()=>$('synchro').close();$('synchro').onclick=e=>{if(e.target===$('synchro'))$('synchro').close()};
+  $('y-go').onclick=async()=>{$('y-err').textContent='';try{await window.Synchro.entrer()}catch(e){const c=e?.code||'';
+    if(!/closed-by-user|cancelled/.test(c))$('y-err').textContent=/popup-blocked/.test(c)?'La fenêtre Google a été bloquée. Autorise les pop-ups pour ce site, puis réessaie.':/network/.test(c)?'Pas de réseau. Réessaie plus tard.':'Connexion impossible. Ouvre l\'appli dans Chrome ou Safari, puis réessaie. ('+c+')'}};
+  $('y-out').onclick=()=>window.Synchro.sortir();
+  if(lit(CS))synchro().catch(()=>etat('Pas de réseau : ça partira plus tard'));
+}
 
 /* ---------- Textes ---------- */
 const EX={titre:'Exemple',ex:1,maj:0,corps:`Six heures du mat', la ville est encore en veille
@@ -74963,7 +75003,7 @@ function ouvre(id){
   dec=0;menu();colorie();propose();local();
 }
 function menu(){$('lt').innerHTML=vivants().map(([k,t])=>{const l=t.corps.trim().split('\n');return`<button data-t="${esc(k)}" aria-pressed="${k===cour}">${esc(t.titre||l[0].slice(0,40)||'Sans titre')}<small>${l[0]?l.filter(x=>x.trim()).length+' lignes · '+esc(l[0]):'Vide'}</small></button>`}).join('')}
-function modifie(){const t=S.textes[cour];t.titre=$('titre').value;t.corps=$('corps').value;t.maj=Date.now();delete t.ex;colorie();propose();pousse('textes',cour)}
+function modifie(){touche=1;const t=S.textes[cour];t.titre=$('titre').value;t.corps=$('corps').value;t.maj=Date.now();delete t.ex;colorie();propose();pousse('textes',cour)}
 $('titre').oninput=()=>{modifie();menu()};$('corps').oninput=modifie;
 $('b-textes').onclick=()=>{menu();$('textes').showModal()};$('t-x').onclick=()=>$('textes').close();
 $('textes').onclick=e=>{const k=e.target.closest('[data-t]')?.dataset.t;if(k)ouvre(k);if(k||e.target===$('textes'))$('textes').close()};
@@ -75221,7 +75261,7 @@ document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-v]');i
 ouvre(cour);listeMots();
 ($('dico')?Promise.resolve($('dico').textContent):fetch('mots.csv').then(r=>{if(!r.ok)throw 0;return r.text()})).then(t=>{
   charge(t);const U=MOTS.filter(utile);POOL=[U.filter(m=>m.r<4500),U.filter(m=>m.r>=4500&&m.r<15000),U.filter(m=>m.r>=15000&&m.r<42000)];
-  pret=true;listeMots();etat(db?'Enregistré':'');colorie();propose();jour();
+  pret=true;listeMots();if(!compte)etat(db?'Enregistré':'');colorie();propose();jour();
 }).catch(()=>etat('Le dictionnaire n\'a pas chargé. Recharge la page.'));
 }
 </script>
