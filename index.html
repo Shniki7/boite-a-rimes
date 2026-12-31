@@ -64,7 +64,7 @@ body{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))}.clavier #ongle
 #sons{display:flex;gap:5px;margin:8px 0}#sons button{flex:1;background:#43190d;color:#ffb9a4;font:400 22px/1.2 Anton,Impact,sans-serif;text-transform:uppercase}#sons .son{background:var(--o);color:var(--n)}
 #genre{display:flex;gap:18px;margin:14px 0 6px}#genre button{padding:0;font-weight:700;color:#d3bdb5}#genre [aria-pressed=true]{color:var(--b);box-shadow:inset 0 -4px var(--o)}
 #res .rang{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 16px;margin-top:8px}#res .rang button{text-align:left;padding:0;color:var(--o);font:400 26px/1.25 Anton,Impact,sans-serif;text-transform:uppercase;min-height:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#res .rang .plus{color:var(--b);font:700 16px Archivo,sans-serif;text-transform:none;text-decoration:underline 2px;text-underline-offset:4px}
-#res .long .rang{grid-template-columns:minmax(0,1fr)}#res .long .rang button{white-space:normal;padding:6px 0}#res .pt,#expl{color:#e6d6d0}
+#res .long .rang{grid-template-columns:minmax(0,1fr)}#res .long .rang button{white-space:normal;padding:6px 0}#res .multi .rang{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}#res .multi .rang button{white-space:normal;padding:5px 0}#sons[hidden]{display:none}@media(max-width:400px){#genre{gap:13px!important;font-size:15px}}#res .pt,#expl{color:#e6d6d0}
 @media(hover:hover){#res .rang button:hover,#prop button:hover{color:var(--b)}}
 #niv{margin-top:16px;padding:0;width:100%}
 @media(min-width:761px){#rimes{position:sticky;top:0;align-self:start;height:100dvh;max-height:100dvh;overflow-y:auto;scrollbar-color:#6b3524 transparent}}
@@ -74908,6 +74908,31 @@ function expressions(cible,n){ // finissent sur les mêmes sons ; la rime pleine
   const p=pronPhrase(cible),v=voyelles(p),f=fin(p),o=avant(p),q=v.slice(-n),c=nettoie(cible);
   return EXP.filter(m=>m.v.endsWith(q)&&!nettoie(m.w).endsWith(c)&&m.p.slice(-p.length)!==p).map((m,i)=>({m,k:(m.f===f?0:2)+(avant(m.p)===o?0:1),i})).sort((a,b)=>a.k-b.k||a.i-b.i).map(x=>({w:x.m.w,plein:x.m.f===f}));
 }
+// Rimes multisyllabiques : mots seuls, petit mot + nom accordé (« la recette », « dans ma tête »), expressions
+const DET={ms:'le un mon ton son ce du au|sur le|dans le|sous le|pas de|trop de|sans mon|dans mon|pour mon|c\'est le|c\'est mon',fs:'la une ma ta sa cette|dans la|sur la|sous la|pas de|trop de|sans ma|dans ma|pour ma|de la|c\'est la|c\'est ma',
+  p:'les des mes tes ses ces aux|dans les|sur les|pas de|trop de|sans mes|dans mes|tous les:m|toutes les:f|c\'est les',v:'cet:m cette:f mon ton son une:f un:m|dans mon|sans mon|pour mon|c\'est mon'};
+let PREF=null;
+function multis(cible,filtre=()=>1){ // [{n, l:[mots]}], du plus long au plus court
+  PREF??=Object.fromEntries(Object.entries(DET).map(([k,t])=>[k,t.split('|').flatMap((x,i)=>i?[x]:x.split(' ')).map(x=>{const[w,g]=x.split(':');return{w,g,v:voyelles(pronPhrase(w))}})]));
+  const p=pronPhrase(cible),v=voyelles(p),f=fin(p),o=avant(p),moi=nettoie(cible),der=nettoie(mots(cible).at(-1)?.w||''),pd=pron(der),vu=new Set([p]),out=[];
+  const C=[];for(const m of MOTS){if(m.w===der||(voyelles(pd).length>1?m.p.endsWith(pd):m.p===pd)||m.v.at(-1)!==v.at(-1)||!m.f!==!f||!filtre(m))continue;C.push(m)}
+  const note=(m,x)=>(m.f===f?0:1e7)+(m.r+400)*(avant(m.p)===o?.4:1)*x;
+  for(let n=Math.min(5,v.length);n>1;n--){
+    const q=v.slice(-n),l=[];
+    for(const m of C){
+      if(m.v.endsWith(q)){l.push({w:m.w,p:m.p,k:note(m,.6)});continue}
+      if(m.v.length>=n||!q.endsWith(m.v)||m.r>14000||m.w.length<3)continue;
+      const t=m.t.find(x=>/^N[mfx][sp]$/.test(x));if(!t||t[1]==='x'||/^h/.test(m.w)||/^(onze|oui)/.test(m.w))continue;
+      const voy=/^[aeiouyàâéèêëîïôûœ]/.test(m.w)&&!/^y/.test(m.w),clef=t[2]==='p'?'p':voy?'v':t[1]+'s',tete=q.slice(0,n-m.v.length);
+      const c=PREF[clef].filter(x=>x.v.length===tete.length&&x.v===tete&&(!x.g||x.g===t[1])&&!(voy&&/ de$/.test(x.w)));
+      if(c.length){const w=c[(m.r+m.w.length)%c.length].w+' '+m.w;l.push({w,p:pronPhrase(w),k:note(m,1)})}
+    }
+    for(const x of expressions(cible,n)){const y=pronPhrase(x.w);if(!fin(y)===!f)l.push({w:x.w,p:y,k:x.plein?300:1e7+300})}
+    l.sort((a,b)=>a.k-b.k);const g=[];for(const x of l)if(!vu.has(x.p)&&x.w!==moi){vu.add(x.p);g.push(x.w)}
+    if(g.length)out.push({n,l:g});
+  }
+  return out;
+}
 </script>
 <script>
 {
@@ -75026,7 +75051,7 @@ function colorie(){
     return `<div>${h+esc(l.s.slice(c))||' '}${l.n?`<i${pleines.length>2&&Math.abs(l.n-med)>3?' class="ecart"':''}>${l.n}</i>`:''}</div>`}).join('');
 }
 /* Rimes proposées pendant la frappe : par défaut avec la fin de la ligne d'avant */
-let dec=0,visee='',tp;
+let dec=0,visee='',ligneV='',tp;
 // Essayer plusieurs rimes d'affilée remplace la précédente au lieu d'empiler les mots
 function insere(w){
   const a=$('corps'),p=a.selectionEnd,ap=a.value.slice(p),av=a.value.slice(0,p),l=mots(av.split('\n').at(-1)).at(-1);let d=p;
@@ -75045,11 +75070,13 @@ function bout(ligne,n=nsyl){ // fin de ligne, assez longue pour le nombre de syl
 function fins(){const a=$('corps'),L=a.value.split('\n'),i=a.value.slice(0,a.selectionStart).split('\n').length-1,r=[];
   for(let j=i-1;j>=0&&r.length<4;j--){if(mots(L[j]).length)r.push(L[j])}if(mots(L[i]||'').length)r.push(L[i]);return r}
 function propose(){clearTimeout(tp);tp=setTimeout(()=>{
-  if(!pret)return;const F=fins();const li=F.length?F[dec%F.length]:'';visee=li&&bout(li);
-  if(li&&document.activeElement!==$('cible')&&!$('rimes').classList.contains('ouvert')){const g=bout(li,Math.max(3,nsyl));if(g!==$('cible').value)cherche(g)}
+  if(!pret)return;const F=fins();const li=F.length?F[dec%F.length]:'';visee=li&&bout(li);ligneV=li;
+  if(li&&document.activeElement!==$('cible')&&!$('rimes').classList.contains('ouvert')){const g=bout(li,genre==='m'?4:Math.max(3,nsyl));if(g!==$('cible').value)cherche(g)}
   $('avecm').textContent=mots(visee).at(-1)?.w||'…';$('avec').disabled=F.length<2;
   if(!visee){$('prop').innerHTML='<span>Écris une ligne : les rimes arrivent ici.</span>';return}
-  let r=rimes(visee,nsyl),l=r.pleines.concat(r.assos);if(l.length<6&&nsyl>1){const s=new Set(l.map(m=>m.p)),q=rimes(visee,1);l=l.concat(q.pleines.filter(m=>!s.has(m.p)))}
+  let r=rimes(visee,nsyl),l=r.pleines.concat(r.assos);
+  if(genre==='m'){const G=multis(bout(li,4));l=G.flatMap((x,i)=>x.l.slice(0,i===G.length-1?24:8)).map(w=>({w,p:w}))}
+  if(l.length<6&&nsyl>1){const s=new Set(l.map(m=>m.p)),q=rimes(visee,1);l=l.concat(q.pleines.filter(m=>!s.has(m.p)))}
   $('prop').innerHTML=l.slice(0,24).map(m=>`<button data-p="${esc(m.w)}">${esc(m.w)}</button>`).join('')||'<span>Pas de rime trouvée.</span>';$('prop').scrollLeft=0},180)}
 $('avec').onclick=()=>{dec++;propose()};
 $('aide-r').onpointerdown=e=>{if(e.target.closest('#avec'))e.preventDefault()};$('aide-r').onmousedown=e=>e.preventDefault(); // le clavier reste ouvert
@@ -75063,22 +75090,30 @@ const clavier=()=>{const v=window.visualViewport,o=document.activeElement===$('c
 $('corps').addEventListener('focus',()=>setTimeout(clavier,60));$('corps').addEventListener('blur',()=>setTimeout(clavier,60));window.visualViewport?.addEventListener('resize',clavier);window.visualViewport?.addEventListener('scroll',clavier);
 
 /* ---------- Recherche de rimes ---------- */
-let nsyl=2,niv='tous',genre='p';
+let nsyl=2,niv='tous',genre=lit('rime-genre')==='m'?'m':'p';
 const NIV={tous:['Tous les mots',()=>1],courant:['Mots courants',m=>m.r<9000],rare:['Mots à découvrir',m=>m.r>=9000&&m.b],argot:['Argot',m=>m.g]};
 const groupe=(el,o,actif,f)=>{el.innerHTML=o.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k==actif()}">${t}</button>`).join('');el.onclick=e=>{const k=e.target.dataset.k;if(!k)return;f(k);for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.k==actif());montre()}};
 $('niv').innerHTML=Object.entries(NIV).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('niv').onchange=()=>{niv=$('niv').value;montre()};
 $('sons').onclick=e=>{const n=e.target.dataset.n;if(n){nsyl=+n;propose();montre()}};
-groupe($('genre'),[['p','Rime pleine'],['b','Expressions'],['a','Assonance']],()=>genre,k=>genre=k);
+groupe($('genre'),[['p','Rime pleine'],['m','Multi'],['b','Expressions'],['a','Assonance']],()=>genre,k=>{genre=k;noteLS('rime-genre',k==='m'?k:null);
+  if(k==='m'&&ligneV&&$('cible').value===bout(ligneV,Math.max(3,nsyl)))$('cible').value=bout(ligneV,4);propose()});
 const puce=w=>`<button data-m="${esc(w)}">${esc(w)}</button>`;
 function cherche(w){$('cible').value=w;montre()}
 function montre(){
   const c=$('cible').value.trim();if(!pret||!c){$('sons').innerHTML=$('res').innerHTML=$('expl').textContent='';return}
+  $('sons').hidden=genre==='m';
+  if(genre==='m'){const G=multis(c,NIV[niv][1]),court=voyelles(pronPhrase(c)).length<2;
+    $('expl').textContent=court?'Ajoute le mot d\'avant : il faut au moins 2 syllabes.':G.length?'Plusieurs syllabes sonnent pareil d\'un coup. Exemple : une cigarette, une mitraillette.':'';
+    return blocsRimes(G.map(x=>['m',x.n+' syllabes qui riment',x.l]),court)}
   let r=rimes(c,nsyl,NIV[niv][1]);while(genre==='p'&&!r.pleines.length&&r.n>1)r=rimes(c,r.n-1,NIV[niv][1]); // rien ? on fait rimer un son de moins
   const deb=Math.max(0,r.v.length-4);$('sons').innerHTML=[...r.v].slice(deb).map((x,i)=>{const n=r.v.length-deb-i;return`<button data-n="${n}" class="${n<=r.n?'son':''}" aria-pressed="${n<=r.n}">${LVOY[x]}</button>`}).join('');
   $('expl').textContent=r.v.length>1?'Touche un son pour faire rimer à partir de là.':'Ajoute le mot d\'avant pour rimer plus loin.';
   const tout=genre==='b'?expressions(c,r.n):[],plus=genre==='b'&&r.n>1?expressions(c,r.n-1).filter(x=>x.plein&&!tout.some(y=>y.w===x.w)):[];
   const blocs=[['p','Tout sonne pareil à partir de la dernière voyelle. Exemple : page, étage.',r.pleines.map(m=>m.w)],['b','De vraies expressions qui finissent sur les mêmes sons. Exemple : canapé, bras cassé.',tout.filter(x=>x.plein).map(x=>x.w)],['b','Un son de moins en commun, mais ça rime :',plus.map(x=>x.w)],['b','Mêmes voyelles, fin différente :',tout.filter(x=>!x.plein).map(x=>x.w)],['a','Les voyelles sont les mêmes, mais la fin change. Exemple : bitume, minute.',r.assos.map(m=>m.w)]].filter((x,i,l)=>x[0]===genre&&(x[2].length||i===l.findIndex(y=>y[0]===genre)));
-  $('res').innerHTML=blocs.map(([t,s],i)=>`<p class="pt"${i?' style="margin-top:22px"':''}>${s}</p><div class="gr${t==='b'?' long':''}"><div class="rang"></div></div>`).join('')+(blocs.some(x=>x[2].length)?'':'<p style="margin-top:12px">Rien avec ces réglages. Essaie un autre genre de rime, moins de syllabes ou « Tous ».</p>');
+  blocsRimes(blocs)
+}
+function blocsRimes(blocs,muet){
+  $('res').innerHTML=blocs.map(([t,s],i)=>`<p class="pt"${i?' style="margin-top:22px"':''}>${s}</p><div class="gr${t==='b'?' long':t==='m'?' multi':''}"><div class="rang"></div></div>`).join('')+(muet||blocs.some(x=>x[2].length)?'':'<p style="margin-top:12px">Rien avec ces réglages. Essaie un autre genre de rime, moins de syllabes ou « Tous ».</p>');
   blocs.forEach((x,i)=>{const el=$('res').querySelectorAll('.rang')[i];let n=0;const plus=()=>{el.querySelector('.plus')?.remove();el.insertAdjacentHTML('beforeend',x[2].slice(n,n+24).map(w=>`<button data-i="${esc(w)}">${esc(w)}</button>`).join(''));n+=24;if(n<x[2].length){el.insertAdjacentHTML('beforeend','<button class="plus">Voir plus</button>');el.lastChild.onclick=plus}};plus()});
 }
 function hasard(a){a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a}
